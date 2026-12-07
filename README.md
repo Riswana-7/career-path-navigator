@@ -2,7 +2,8 @@
 
 Students often don't know which skills they need for their dream job. This tool shows the gaps and builds a personalized learning roadmap.
 
-**Live demo:** career-path-navigator.html
+**Live demo:** career-path-navigator-offline.html
+
 
 ## Features
 
