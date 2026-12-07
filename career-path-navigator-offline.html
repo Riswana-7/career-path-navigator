@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Career Path Navigator (Offline)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1EA;--card:#FAFBF8;--ink:#17261F;--muted:#5E6B64;--line:#CBD3CB;
+  --pine:#24473A;--sky:#2F6FED;--sky-soft:#DCE7FD;--warn:#B4540A;--warn-soft:#F7E3CF;--ok-soft:#D8EBDD;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#101A16;--card:#18241F;--ink:#E7EEE9;--muted:#9AA8A0;--line:#2D3C35;--pine:#7FB89F;--sky:#7AA2FF;--sky-soft:#1E2F52;--warn:#F0A25E;--warn-soft:#3B2A18;--ok-soft:#1C3328;color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#101A16;--card:#18241F;--ink:#E7EEE9;--muted:#9AA8A0;--line:#2D3C35;--pine:#7FB89F;--sky:#7AA2FF;--sky-soft:#1E2F52;--warn:#F0A25E;--warn-soft:#3B2A18;--ok-soft:#1C3328;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 "Instrument Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 64px}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(2.1rem,8vw,3.2rem);font-weight:800;letter-spacing:-.02em;color:var(--pine)}
+.lede{color:var(--muted);margin:10px 0 26px;max-width:46ch}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+label small{font-weight:400;color:var(--muted)}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button{font:600 1rem "Instrument Sans",system-ui,sans-serif;border:0;border-radius:10px;padding:13px 18px;background:var(--pine);color:var(--paper);cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:9px 14px;font-weight:500}
+#status{min-height:1.4em;color:var(--muted);font-size:.95rem;margin:12px 2px 0}
+#status.err{color:var(--warn)}
+#out{margin-top:30px}
+.hero{display:grid;gap:14px}
+.meter{height:12px;border-radius:8px;background:var(--line);overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--sky);width:0;transition:width .5s ease}
+.bignum{font:800 2.6rem/1 "Bricolage Grotesque",sans-serif;color:var(--pine)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border-radius:20px;padding:5px 12px;font-size:.88rem;font-weight:500}
+.chip.missing{background:var(--warn-soft);color:var(--warn)}
+.chip.partial{background:var(--sky-soft);color:var(--sky)}
+.chip.have{background:var(--ok-soft);color:var(--pine)}
+.trail{margin:30px 0 0;padding:0;list-style:none;position:relative}
+.trail:before{content:"";position:absolute;left:11px;top:8px;bottom:8px;border-left:2px dashed var(--line)}
+.phase{position:relative;padding-left:38px;margin-bottom:26px}
+.phase:before{content:"";position:absolute;left:3px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:3px solid var(--pine)}
+.phase.complete:before{background:var(--pine)}
+.phase h3{font-size:1.3rem}
+.phase .meta{color:var(--muted);font-size:.9rem;margin:2px 0 10px}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.task input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--pine)}
+.task.done .t{text-decoration:line-through;color:var(--muted)}
+.task .t{font-weight:600}
+.task .d{color:var(--muted);font-size:.88rem}
+.project{background:var(--pine);color:var(--paper);border-radius:14px;padding:18px;margin-top:6px}
+.project h3{font-size:1.15rem;margin-bottom:6px}
+.project p{margin:0}
+.tools{display:flex;gap:10px;margin-top:20px}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.meter>i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Career Path Navigator</h1>
+  <p class="lede">Tell us the job you want. We’ll show what’s missing from your skills and map a plan to get there.</p>
+
+  <form id="f">
+    <label>Dream job
+      <input id="job" list="jobs" required placeholder="e.g. Data analyst, UX designer, Nurse practitioner">
+    </label>
+    <label>What you already know
+      <small>Courses, tools, projects, languages. Rough is fine.</small>
+      <textarea id="skills" placeholder="e.g. Intro Python, Excel, one stats class, group project on survey data"></textarea>
+    </label>
+    <div class="row">
+      <label>Hours per week
+        <input id="hours" type="number" min="1" max="60" value="6">
+      </label>
+      <label>Time to goal
+        <select id="weeks">
+          <option value="12">3 months</option>
+          <option value="24" selected>6 months</option>
+          <option value="52">1 year</option>
+        </select>
+      </label>
+    </div>
+    <button id="go" type="submit">Build my roadmap</button>
+  </form>
+  <datalist id="jobs"><option value="Web Developer"><option value="Data Analyst"><option value="Data Scientist"><option value="UX Designer"><option value="Software Engineer"><option value="Digital Marketer"><option value="Cybersecurity Analyst"><option value="Mobile App Developer"></datalist>
+  <div id="status" role="status" aria-live="polite"></div>
+  <section id="out" hidden></section>
+</main>
+
+<script>
+(function(){
+var J={
+"web developer":{s:["HTML:html","CSS:css","JavaScript:javascript|js","Git & GitHub:git","A framework (React/Vue):react|vue|angular","Backend & APIs:node|express|api","SQL databases:sql|mongo|database","Deploying a site:deploy|netlify|vercel"],
+p:[["Foundations","Learn the core of the web",["Learn HTML & CSS;freeCodeCamp Responsive Web Design;25","Learn JavaScript;javascript.info or freeCodeCamp JS course;30"]],
+["Build skills","Work like a real developer",["Learn Git & GitHub;Pro Git book ch. 1-3, commit daily;8","Learn a framework;React docs ‘Learn’ tutorial;35"]],
+["Backend & data","Make apps that store data",["Build a REST API;Node + Express with The Odin Project;30","Learn SQL;SQLBolt;12"]],
+["Job prep","Show your work",["Deploy 3 projects;Netlify or Vercel free tier;10","Resume & interview practice;Mock interviews and basic DSA;20"]]],
+c:"Full-stack app;A job tracker or expense app with login, a database, and a live link."},
+"data analyst":{s:["Excel:excel","SQL:sql","Python (pandas):python|pandas","Statistics:statistic","Data visualization:tableau|power bi|powerbi|matplotlib|chart","Data cleaning:clean","Dashboards:dashboard","Presenting findings:presentation|storytelling"],
+p:[["Foundations","Get comfortable with data",["Excel for analysis;Pivot tables and lookups on Microsoft Learn;15","Statistics basics;Khan Academy Statistics;20"]],
+["Core tools","Query and transform data",["Learn SQL;Mode SQL tutorial and SQLBolt;20","Python with pandas;Kaggle Learn Pandas;25"]],
+["Visualize","Turn data into answers",["Power BI or Tableau;Free Power BI Desktop + Microsoft Learn;20","Clean messy data;Kaggle Data Cleaning course;10"]],
+["Job prep","Prove you can do the job",["Portfolio write-ups;Publish 3 case studies on GitHub or a blog;15","Interview practice;SQL puzzles on StrataScratch;15"]]],
+c:"Analyse a real dataset;Pick a Kaggle dataset, clean it, build a dashboard, and write up your findings."},
+"data scientist":{s:["Python:python","Statistics & probability:statistic|probability","SQL:sql","Machine learning:machine learning|ml|scikit","Data cleaning (pandas):pandas|clean","Visualization:matplotlib|seaborn|plot","Deep learning basics:pytorch|tensorflow|deep learning","Model deployment:deploy|flask|fastapi|streamlit"],
+p:[["Python & math","Build the base",["Python for data;Kaggle Learn Python and Pandas;25","Math for ML;Khan Academy linear algebra and probability;30"]],
+["Core ML","Train your first models",["Scikit-learn models;Andrew Ng’s Machine Learning Specialization;45","Learn SQL;Mode SQL tutorial;15"]],
+["Go deeper","Practice on real problems",["Deep learning intro;fast.ai Practical Deep Learning;40","Kaggle competition;Enter a beginner one like Titanic;20"]],
+["Job prep","Ship and explain",["Deploy a model;Streamlit or FastAPI app;15","Interview prep;ML concepts and SQL practice;20"]]],
+c:"End-to-end ML project;Predict something real (house prices, churn), deploy it, and explain results simply."},
+"ux designer":{s:["UX fundamentals:ux|user experience","User research:research|interview","Wireframing:wireframe","Figma:figma","Visual design:typography|color|visual","Prototyping:prototype","Usability testing:usability|testing","Portfolio case studies:portfolio|case study"],
+p:[["Basics","Learn how UX works",["UX fundamentals;Google UX Design Certificate or Interaction Design Foundation;25","Figma basics;Figma’s official beginner tutorials;15"]],
+["Research","Understand users",["User interviews;Nielsen Norman Group articles, interview 5 people;15","Wireframes & flows;Sketch on paper, then Figma;20"]],
+["Design","Make it look and work right",["Visual design;Refactoring UI and Laws of UX;20","Prototype & test;Figma prototype, test with 5 users;20"]],
+["Portfolio","Tell your story",["Two case studies;Show problem, process, and outcome;30","Design critique;Free mentoring on ADPList;8"]]],
+c:"Redesign an app;Pick an app you dislike, research why, redesign key flows, and test the result."},
+"software engineer":{s:["A main language:python|java|c++|javascript|c#","Data structures:data structure|array|linked list","Algorithms:algorithm|sorting","Git:git","OOP:oop|object","Databases:sql|database","Testing:test","Problem solving:leetcode|hackerrank"],
+p:[["Core language","Write code confidently",["Learn one language well;CS50 or a Python/Java course;40","Data structures;NeetCode roadmap;40"]],
+["Engineering habits","Work like a team member",["Git & teamwork;Pro Git book;10","OOP & design;Refactoring Guru;20"]],
+["Backend","Build something real",["Learn SQL;SQLBolt;12","Backend project;REST API with unit tests;30"]],
+["Interview prep","Get ready for screens",["Practice problems;LeetCode easy-medium, 3 per week;50","Mock interviews;Pramp or friends;15"]]],
+c:"Backend service;A REST API with auth, a database, tests, and a README."},
+"digital marketer":{s:["SEO:seo","Content writing:content|writing|copy","Social media:social|instagram","Email marketing:email","Paid ads:ads","Analytics:analytics|ga4","Design (Canva):canva|design","Strategy:strategy|funnel"],
+p:[["Foundations","Learn the landscape",["Marketing basics;Google Digital Garage Fundamentals;20","SEO basics;Google SEO Starter Guide;15"]],
+["Content","Create and publish",["Copywriting;Write 10 posts or product pages;20","Social media;Run a real page for 4 weeks;20"]],
+["Paid & measure","Spend smart, learn fast",["Google Ads;Google Skillshop (free);20","Analytics;Google Analytics 4 free course;15"]],
+["Job prep","Show results",["Run a campaign;Help a local shop or club;30","Portfolio;Collect results with numbers;10"]]],
+c:"Real campaign;Promote a small business for a month and report reach, clicks, and sign-ups."},
+"cybersecurity analyst":{s:["Networking:network|tcp","Linux:linux","Security fundamentals:security|encryption","Scripting:python|bash|script","Threat analysis:threat|malware|siem","Vulnerability scanning:nmap|vulnerab|burp","Traffic analysis:wireshark","Security+ certification:security+|ceh|cissp"],
+p:[["Foundations","Know how systems talk",["Networking;Professor Messer Network+ videos (free);30","Linux;OverTheWire Bandit and Linux Journey;15"]],
+["Security core","Learn the theory",["Security+ study;Professor Messer Security+ videos;45","Python scripting;Automate the Boring Stuff;20"]],
+["Hands-on","Practice safely",["TryHackMe paths;Pre-Security, then SOC Level 1;40","Wireshark & Nmap;Analyse traffic on your own network;15"]],
+["Job prep","Prove your skills",["Lab write-ups;Publish on GitHub or a blog;15","Security+ exam;Book it when practice scores reach 80%;20"]]],
+c:"Home security lab;Set up a virtual lab, find and fix 3 vulnerabilities, and document it."},
+"mobile app developer":{s:["A language (Dart/Kotlin/Swift):kotlin|swift|dart|java","UI layouts:layout|ui|compose|swiftui","A framework (Flutter/RN):flutter|react native","State & navigation:state|navigation","REST APIs:api|rest|json","Local storage:sqlite|room|storage","Firebase:firebase","Publishing:play store|app store|publish"],
+p:[["Pick a stack","Learn one platform well",["Language basics;Dart at dart.dev or Kotlin Koans;25","Flutter basics;Codelabs on flutter.dev;30"]],
+["Build screens","Make it usable",["Layouts & navigation;Recreate 3 apps you use;25","State management;Provider or Riverpod docs;15"]],
+["Data","Connect to the world",["Call a REST API;Build a weather or movie app;20","Firebase login & database;Firebase docs and FlutterFire;20"]],
+["Ship","Get it in stores",["Publish to Play Store;Google Play Console ($25 one-time);10","Portfolio polish;Screen recordings of 2 apps;12"]]],
+c:"Published app;A habit tracker or budget app with login, cloud sync, and a store listing."}
+};
+var KEY="cpn-offline-v1",state={plan:null,done:{},job:""};
+var $=function(id){return document.getElementById(id)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&o.plan)state=o}}catch(e){}}
+function setStatus(m,err){var s=$("status");s.textContent=m||"";s.className=err?"err":""}
+function find(q){q=q.toLowerCase().trim();for(var k in J){if(k===q||k.indexOf(q)>-1||q.indexOf(k)>-1)return k}
+if(/dev|web|front/.test(q)&&q.indexOf("mobile")<0)return"web developer";return null}
+function build(key,skills,hours,weeks){
+var d=J[key],txt=skills.toLowerCase(),have=0,sk=d.s.map(function(x){
+var a=x.split(":"),kws=a[1].split("|"),ok=kws.some(function(k){return txt.indexOf(k)>-1});
+if(ok)have++;return{name:a[0],status:ok?"have":"missing"}});
+var total=0,ph=d.p.map(function(p,i){
+var w1=Math.round(i*weeks/4)+1,w2=Math.round((i+1)*weeks/4);
+return{name:p[0],weeks:"Weeks "+w1+"-"+w2,goal:p[1],tasks:p[2].map(function(t){var a=t.split(";");total+=+a[2];return{title:a[0],detail:a[1],hours:+a[2]}})}});
+var need=Math.ceil(total/hours),cp=d.c.split(";");
+return{readiness:Math.round(have/d.s.length*100),
+summary:"The plan is about "+total+" hours. At "+hours+" h/week that takes around "+need+" weeks"+(need>weeks?", longer than your "+weeks+"-week goal, so add hours or extend the time.":", which fits your "+weeks+"-week goal."),
+skills:sk,phases:ph,project:{title:cp[0],detail:cp[1]}}}
+function render(){
+var out=$("out"),p=state.plan;out.textContent="";
+if(!p){out.hidden=true;return}out.hidden=false;
+var all=[];p.phases.forEach(function(ph,pi){ph.tasks.forEach(function(t,ti){all.push(pi+"-"+ti)})});
+var dn=all.filter(function(k){return state.done[k]}).length,pct=all.length?Math.round(dn/all.length*100):0;
+var hero=el("div","hero");hero.appendChild(el("h2",null,"Path to: "+state.job));
+hero.appendChild(el("div","bignum",p.readiness+"% ready today"));
+hero.appendChild(el("p",null,p.summary));
+var chips=el("div","chips");
+p.skills.forEach(function(s){chips.appendChild(el("span","chip "+s.status,s.name+(s.status==="have"?" ✓":" (new)")))});
+hero.appendChild(chips);
+var m=el("div","meter");m.setAttribute("role","progressbar");m.setAttribute("aria-valuenow",pct);
+var bar=el("i");bar.style.width=pct+"%";m.appendChild(bar);hero.appendChild(m);
+hero.appendChild(el("div","meta",dn+" of "+all.length+" steps done"));out.appendChild(hero);
+var trail=el("ol","trail");
+p.phases.forEach(function(ph,pi){
+var li=el("li","phase");
+if(ph.tasks.every(function(t,ti){return state.done[pi+"-"+ti]}))li.className+=" complete";
+li.appendChild(el("h3",null,ph.name));li.appendChild(el("div","meta",ph.weeks+" · "+ph.goal));
+ph.tasks.forEach(function(t,ti){var k=pi+"-"+ti;
+var row=el("label","task"+(state.done[k]?" done":""));
+var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!state.done[k];
+cb.addEventListener("change",function(){state.done[k]=cb.checked;save();render()});
+var b=el("div");b.appendChild(el("div","t",t.title));b.appendChild(el("div","d",t.detail+" ("+t.hours+" h)"));
+row.appendChild(cb);row.appendChild(b);li.appendChild(row)});
+trail.appendChild(li)});
+out.appendChild(trail);
+var pr=el("div","project");pr.appendChild(el("h3",null,"Capstone: "+p.project.title));pr.appendChild(el("p",null,p.project.detail));out.appendChild(pr);
+var tools=el("div","tools"),r=el("button","ghost","Start over");r.type="button";
+r.addEventListener("click",function(){state={plan:null,done:{},job:""};save();render();setStatus("")});
+tools.appendChild(r);out.appendChild(tools)}
+$("f").addEventListener("submit",function(ev){
+ev.preventDefault();
+var key=find($("job").value);
+if(!key){setStatus("That job isn’t in the offline list. Pick one: "+Object.keys(J).join(", ")+".",true);return}
+var h=Math.max(1,+$("hours").value||6),w=+$("weeks").value;
+state={plan:build(key,$("skills").value,h,w),done:{},job:key.replace(/\b\w/g,function(c){return c.toUpperCase()})};
+save();render();setStatus("");$("out").scrollIntoView({behavior:"smooth",block:"start"})});
+load();if(state.plan){$("job").value=state.job;render()}
+})();
+</script>
+</body>
+</html>
