@@ -2,7 +2,7 @@
 
 Students often don't know which skills they need for their dream job. This tool shows the gaps and builds a personalized learning roadmap.
 
-**Live demo:** file:///C:/Users/sricb/AppData/Local/Packages/5319275A.WhatsAppDesktop_cv1g1gvanyjgm/LocalState/sessions/4CFB4E6DFC4EADB8EFD1891A467E98ED8C1D5D3E/transfers/2026-49/career-path-navigator-offline.html
+**Live demo:** career-path-navigator.html
 
 ## Features
 
